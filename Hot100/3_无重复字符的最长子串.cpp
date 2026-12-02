@@ -1,32 +1,10 @@
-/*
-¸ø¶¨Ò»¸ö×Ö·û´® s £¬ÇëÄãÕÒ³öÆäÖĞ²»º¬ÓĞÖØ¸´×Ö·ûµÄ×î³¤×Ó´®µÄ³¤¶È¡£
-Ê¾Àı 1:
-
-ÊäÈë: s = "abcabcbb"
-Êä³ö: 3
-½âÊÍ: ÒòÎªÎŞÖØ¸´×Ö·ûµÄ×î³¤×Ó´®ÊÇ "abc"£¬ËùÒÔÆä³¤¶ÈÎª 3¡£
-Ê¾Àı 2:
-
-ÊäÈë: s = "bbbbb"
-Êä³ö: 1
-½âÊÍ: ÒòÎªÎŞÖØ¸´×Ö·ûµÄ×î³¤×Ó´®ÊÇ "b"£¬ËùÒÔÆä³¤¶ÈÎª 1¡£
-Ê¾Àı 3:
-
-ÊäÈë: s = "pwwkew"
-Êä³ö: 3
-½âÊÍ: ÒòÎªÎŞÖØ¸´×Ö·ûµÄ×î³¤×Ó´®ÊÇ "wke"£¬ËùÒÔÆä³¤¶ÈÎª 3¡£
-     Çë×¢Òâ£¬ÄãµÄ´ğ°¸±ØĞëÊÇ ×Ó´® µÄ³¤¶È£¬"pwke" ÊÇÒ»¸ö×ÓĞòÁĞ£¬²»ÊÇ×Ó´®¡£
-
-
-ÌáÊ¾£º
-0 <= s.length <= 5 * 104
-s ÓÉÓ¢ÎÄ×ÖÄ¸¡¢Êı×Ö¡¢·ûºÅºÍ¿Õ¸ñ×é³É
-*/
+#include <string>
+#include <unordered_set>
+using namespace std;
 
 class Solution {
 	public:
 		int lengthOfLongestSubstring(string s) {
-			//ÒÔÏÂÎªÊ¹ÓÃ»¬¶¯´°¿Ú½øĞĞÑ°ÕÒ£¬Ê±¼ä¸´ÔÓ¶ÈÎªo(n);
 			string win = "";
 			int left = 0;
 			int size = s.size();
@@ -34,7 +12,6 @@ class Solution {
 			if (size == 0) {
 				return 0;
 			}
-			//´Ë´¦¿ÉÒÔÊ¹ÓÃhash±í½øĞĞ¸ü¼Ó¸ßĞ§ÂÊµÄ²éÔÄÄÚÈİ
 			for (int i = 0; i < size; ++i) {
 				while (win.find(s[i]) != string::npos) {
 					win.erase(0, 1);
@@ -46,6 +23,73 @@ class Solution {
 				win += s[i];
 			}
 			return max;
-
 		}
+};
+
+//ä¹‹ååˆæ¥çœ‹ï¼š
+class Solution {
+public:
+    int lengthOfLongestSubstring(string s) {
+        int maxLength = 0;
+        int winStart = 0;
+        unordered_set<char> record;
+        for(int i=0;i<s.size();++i){
+            if(record.count(s[i])){
+                while(record.count(s[i])){
+                    record.erase(s[winStart]);
+                    winStart++;
+                }
+            }
+            record.emplace(s[i]);
+            maxLength=max(maxLength,i-winStart+1);
+        }
+        return maxLength;
+    }
+};
+
+//æ¢ä¸€ç§è¡¨ç°æ–¹æ³• 
+class Solution {
+public:
+    int lengthOfLongestSubstring(string s) {
+        int maxLength = 0;
+        int winStart = 0;
+        unordered_set<char> record;
+        int index = 0;
+        while(index < s.size()){
+            if(record.count(s[index])){
+                record.erase(s[winStart]);
+                winStart++;
+            }else{
+                record.emplace(s[index]);
+                maxLength=max(maxLength,index-winStart+1);
+                index++;
+            }
+        }
+        return maxLength;
+    }
+}; 
+/*
+ä¸ºä»€ä¹ˆä¸Šé¢çš„æ–¹æ³•éƒ½è¿™ä¹ˆæ…¢å‘¢ï¼Ÿ
+å› ä¸ºåœ¨cppä¸­ä¸ç®¡å¯¹äºfindæ–¹æ³•è¿˜æ˜¯countæ–¹æ³•ï¼Œåœ¨åº•å±‚æ‰§è¡Œè¿ç®—éƒ½éœ€è¦çš„æ—¶é—´æ¯”è¾ƒä¹…ã€‚
+æ—¢ç„¶è¿™é‡Œæˆ‘ä»¬åªéœ€è¦çŸ¥é“è¿‡ç¨‹ä¸­æ˜¯å¦æœ‰é‡å¤å­—ç¬¦ï¼Œå¹¶ä¸”å­—ç¬¦ç§ç±»æœ‰é™ï¼Œé‚£ä¹ˆæˆ‘ä»¬ç›´æ¥ä½¿ç”¨boolæ•°ç»„å³å¯
+å¦‚ä¸‹æ‰€ç¤ºï¼š
+*/
+class Solution {
+public:
+    int lengthOfLongestSubstring(string s) {
+        bool record[128]={false};	//ç›´æ¥å¼€è¾Ÿ128ä¸ªboolç©ºé—´ï¼Œåˆå§‹åŒ–ä¸ºfalseï¼Œå› ä¸ºå­—ç¬¦ç§ç±»æœ‰é™ï¼Œæ‰€ä»¥å¯ä»¥ä½¿ç”¨
+        int maxLength = 0;
+        int start = 0;
+        for(int i=0;i<s.size();++i){
+            if(record[s[i]]){
+                while(record[s[i]]){
+                    record[s[start]]=false;	//å› ä¸ºä½¿ç”¨çš„æ˜¯boolæ•°ç»„ï¼Œç›´æ¥å°†å¯¹åº”ä½ç½®çš„å€¼ç½®ä¸ºfalseå³å¯
+                    start++;
+                }
+            }
+            record[s[i]]=true;
+            maxLength=max(maxLength,i-start+1);
+        }
+        return maxLength;
+    }
 };

@@ -23,6 +23,22 @@ public:
 
 };
 
+//更加简单的写法：
+class Solution {
+public:
+    int findMin(vector<int>& nums) {
+        int left = 0,right =nums.size()-1;
+        while(left<right){  
+            int mid=(left+right)/2;
+            if(nums[mid]<nums[right]){  //我们只用关心mid和right的大小关系
+                right=mid;
+            }
+            else left=mid+1;
+        }
+        return nums[right]; //实测最后返回right和left都可以，因为到最后必有left==right
+    }
+
+};
 
 
 int main(){
